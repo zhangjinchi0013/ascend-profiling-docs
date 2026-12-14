@@ -6,7 +6,7 @@
 
 | 文档 | 说明 |
 | --- | --- |
-| [昇腾 Profiling 分析速查手册](docs/ascend_profiling_guide.html) | 四项指标、AIC/AIV 数据路径、10 个流水线字段的含义与排查方向、MFU/MBU 阈值判断、官方资料 |
+| [昇腾算子性能瓶颈定位指南](docs/ascend_profiling_guide.html) | 四项指标、AIC/AIV 数据路径、10 个流水线字段的含义与排查方向、MFU/MBU 阈值判断、官方资料 |
 
 ## 目录结构
 
