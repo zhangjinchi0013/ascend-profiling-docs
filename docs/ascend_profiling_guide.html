@@ -1,0 +1,220 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>昇腾 Profiling 分析速查手册</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:#f3f6f8;color:#173449;font:15px/1.72 "Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}main{display:grid;grid-template-columns:224px minmax(0,1fr);gap:22px;max-width:1320px;margin:auto;padding:26px 3vw 66px}aside{position:sticky;top:20px;align-self:start}aside strong{display:block;letter-spacing:2px;font-size:12px;color:#517082;margin:14px 12px}a{color:#006c68;text-underline-offset:4px}aside a{display:block;text-decoration:none;padding:9px 12px;border-radius:6px;margin:3px 0;color:#2a495e;font-size:14px}aside a:hover,aside a.active{background:#d9eeeb;color:#005c5a;font-weight:bold}aside .back{background:#10344a;color:#fff;margin:16px 0 0}article{min-width:0}header,section{background:white;border-radius:14px;border:1px solid #dbe5eb;padding:25px 28px;margin-bottom:16px}header{background:#103246;color:white;padding:27px 30px}header small{color:#83dad0;letter-spacing:2px}header p{color:#cce0e6;margin:0}header a{color:#a3ece4}h1,h2,h3,p{margin:0 0 12px}h1{font-size:30px;margin:6px 0}h2{font-size:21px}h2 span{color:#0a8076;font-size:15px;margin-right:12px}h3{font-size:16px;margin-top:19px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card,.tip,.path{padding:15px;background:#f2f7fa;border-radius:8px}.card b{display:block;color:#075f61;font-size:16px}.card p{margin:4px 0;font-size:14px}.tip{background:#ebf7f4;border-left:3px solid #0c8779;margin-top:14px;font-size:14px}.warn{background:#fff7e7;border-color:#c88c27}.mini,small{font-size:13px;color:#496575}code{font:14px/1.7 Consolas,monospace;color:#075e61;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #dee7ec}th{background:#eaf0f4;color:#314e63}td:first-child{font-weight:600}tr:target,tbody tr:hover{background:#edf8f6}.scroll{overflow:auto}button,input,select{font:inherit;color:inherit;padding:7px 11px;border:1px solid #b9ced8;border-radius:7px;background:white;max-width:100%}button{cursor:pointer}button:hover{background:#ebf6f5}input:focus,button:focus{outline:2px solid #08968a}#search{width:100%;font-size:14px}.tools,.flow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}.tools input{flex:1;min-width:165px}.tools button,.flow a{font-size:13px}.flow a{background:#fff;border:1px solid #cddfe6;border-radius:6px;padding:6px 9px;font-weight:bold;text-decoration:none}.flow a:hover{background:#d6efec}.flow b{color:#466172}.path{margin-bottom:10px}.path em{font-style:normal;font-size:13px;color:#556c80}.flow .core{background:#106c68;color:white}.flow .core:hover{color:#075f61}.path p{margin:0}.jump{display:flex;gap:18px;flex-wrap:wrap;margin-top:15px}.jump a{font-size:14px}summary{cursor:pointer;font-weight:bold;color:#086762}details{margin-top:14px}li{margin-bottom:7px}ul,ol{padding-left:23px}.signal{color:#096960;font-weight:bold}
+#dict{container-type:inline-size;margin-top:6px}
+#dict [hidden]{display:none}
+#dict tbody{--ink:#08685e;--wash:#e6f5f0}
+#dict tbody[data-core="AIV"]{--ink:#24588b;--wash:#e9f1fc}
+#dict thead th:first-child{width:68px;text-align:center}
+#dict thead th:nth-child(2){width:163px}
+#dict thead th:nth-child(3){width:130px}
+#dict thead th:nth-child(4){width:25%}
+#dict td,#dict th{padding:10px 8px;vertical-align:middle}
+#dict tbody th{text-align:center;color:var(--ink);background:var(--wash);white-space:nowrap}
+#dict tbody th b{font-size:16px}
+#dict tbody span{display:block;font-size:12px;font-weight:400}
+#dict .unit span{color:#516b7c}
+#dict .unit b,#dict code{color:var(--ink)}
+#dict code{font-size:13px;white-space:nowrap}
+#dict tbody+tbody{border-top:2px solid #c7d8e3}
+#dict tr:target td{background:#fff5d9}
+@container (max-width:735px){
+ #dict table,#dict tbody,#dict td,#dict tbody th,#dict tr{display:block}
+ #dict thead{display:none}
+ #dict tbody+tbody{border-top:none;margin-top:14px}
+ #dict tbody th{text-align:left;padding:6px 10px;border-radius:6px;border:0;margin:0 0 6px}
+ #dict tbody span{display:inline;margin-left:9px;font-size:13px}
+ #dict tr{border-bottom:1px solid #dce6ec;padding-bottom:8px}
+ #dict td{padding:2px 6px;border:0}
+ #dict .field{padding-top:8px}
+ #dict .unit{padding-bottom:4px}
+ #dict td:last-child{color:#436174}
+ #dict td:last-child:before{content:"排查方向　";font-weight:600}
+}
+#matches{font-size:13px;color:#517082}section>:last-child{margin-bottom:0}
+@media(max-width:900px){main{display:block;padding:12px}aside{position:static;display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}aside strong{display:none}aside a,aside .back{margin:0;padding:5px 8px;font-size:13px}header,section{padding:17px}h1{font-size:23px}h2{font-size:19px}.grid{grid-template-columns:1fr}.scroll table{min-width:575px}}@media print{main{display:block;padding:0}aside,.tools,.jump{display:none}header,header p,header small{color:#163448;background:white}tr,.card,.path{break-inside:avoid}section{border:0;padding:10px}.scroll{overflow:visible}}
+/* Pipeline guide */
+#arch #pipeGuide{--pg-ink:#143648;--pg-a:#076f67;--pg-v:#285d9a;--pg-line:#91a9b6;--pg-bg:#f5f8fa;line-height:1.6;margin:20px 0 24px;color:var(--pg-ink);font-variant-numeric:tabular-nums}
+#arch #pipeGuide h3{font-size:19px;margin:0 0 4px}
+
+#pipeGuide .pg-panel{border:1px solid #d6e3e9;border-radius:12px;background:var(--pg-bg);overflow:hidden}
+
+
+
+
+#pipeGuide .pg-tree{--wire:#698797;--store:#b0c6d1;--span:66%;--node:216px;position:relative;margin:0 auto;padding:20px 0 12px;max-width:1000px;text-align:center;line-height:1.35}
+#pipeGuide .pg-gm{width:202px;margin:auto;border-radius:10px;background:#12384e;color:white;padding:8px;font-size:17px}
+#pipeGuide .pg-gm span{font-size:13px;display:block;color:#e1ecf1}
+#pipeGuide .pg-fork{width:var(--span);height:44px;position:relative;margin:auto}
+#pipeGuide .pg-fork:before{content:"";position:absolute;top:0;left:calc(50% - 1px);width:2px;height:15px;background:var(--wire)}
+#pipeGuide .pg-fork:after{content:"";position:absolute;inset:14px calc(25% - 1px) 0;border-radius:7px 7px 0 0;border:2px solid var(--wire);border-bottom:none}
+#pipeGuide .pg-lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:var(--span);margin:auto}
+#pipeGuide .pg-lane{display:grid;position:relative;min-width:0;justify-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(7,auto 22px) auto}
+#pipeGuide .pg-aic{--tone:var(--pg-a);--wash:#e6f5f0;--edge:#3d998c}
+#pipeGuide .pg-aiv{--tone:var(--pg-v);--wash:#e9f1fc;--edge:#6895cd}
+#pipeGuide .pg-title{position:absolute;top:-25px;left:calc(50% + 10px);font-size:13px;color:var(--tone);white-space:nowrap}
+#pipeGuide .pg-aiv .pg-title{left:auto;right:calc(50% + 10px)}
+#pipeGuide .pg-lane:before,#pipeGuide .pg-arrow:after{position:absolute;content:"";left:calc(50% - 5px);border:5px solid transparent;border-top:8px solid var(--wire);border-bottom:none;top:-8px}
+#pipeGuide .pg-arrow{position:relative;align-self:stretch;width:2px;background:var(--wire);margin:2px 0}
+#pipeGuide .pg-arrow:after{top:auto;bottom:-2px}
+#pipeGuide .pg-step,#pipeGuide .pg-mem,#pipeGuide .pg-split{width:min(91%,var(--node));grid-column:1;align-self:center;min-width:0}
+#pipeGuide .pg-node,#pipeGuide .pg-mem,#pipeGuide .pg-split>div{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:8px;font-size:13px;padding:8px 4px;border:1px solid var(--store);background:white;color:#375366}
+#pipeGuide .pg-node{background:var(--wash);border-color:var(--edge);color:var(--tone);font-weight:500}
+#pipeGuide .pg-step b,#pipeGuide .pg-mem b,#pipeGuide .pg-split b{font-size:16px}
+#pipeGuide .pg-step code,#pipeGuide .pg-control code{display:block;margin-top:3px;font:13px/1.4 Consolas,monospace;color:#405d70}
+#pipeGuide .pg-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#pipeGuide .pg-split>div{gap:6px}
+#pipeGuide .pg-lane .pg-mem:last-child{background:#e1ebf0;border-color:#a5bdca;font-weight:500}
+#pipeGuide .pg-control{position:absolute;top:52%;transform:translateY(-50%);display:grid;gap:4px;justify-items:center;width:17%;padding:14px 3px;border:1px dashed var(--edge);border-radius:9px;color:var(--tone);background:white;text-decoration:none}
+#pipeGuide .pg-control.pg-aic{left:1.6%}#pipeGuide .pg-control.pg-aiv{right:1.6%}
+#pipeGuide .pg-control span{color:#526b7b;font-size:12px}
+#pipeGuide .pg-control code{font-size:12px}
+#pipeGuide .pg-control:hover,#pipeGuide .pg-control:focus-visible{background:var(--wash);outline:2px solid var(--tone);outline-offset:2px}
+#pipeGuide .pg-legend{margin:0 12px 14px;text-align:center;font-size:12px;color:#496475}
+#pipeGuide .pg-panel{container-type:inline-size}
+@container (max-width:850px){
+#pipeGuide .pg-tree{--span:100%;padding:16px 0 12px}
+#pipeGuide .pg-ctrlrow{display:grid;grid-template-columns:1fr 1fr;justify-items:center;margin:16px 0 0;border-top:1px solid #dce6ec;padding:14px 0 0}
+#pipeGuide .pg-control.pg-aic,#pipeGuide .pg-control.pg-aiv{position:static;transform:none;width:min(91%,var(--node));padding:8px 1px}
+}
+@container (max-width:500px){
+#pipeGuide .pg-gm{width:54%;font-size:15px}
+#pipeGuide .pg-title{font-size:clamp(9px,3.1cqw,12px);left:calc(50% + 6px);top:-22px}
+#pipeGuide .pg-aiv .pg-title{right:calc(50% + 6px)}
+#pipeGuide .pg-lane{grid-template-rows:repeat(7,auto 19px) auto}
+#pipeGuide .pg-node,#pipeGuide .pg-mem,#pipeGuide .pg-split>div{flex-direction:column;font-size:12px;gap:0;padding:5px 1px}
+#pipeGuide .pg-step b,#pipeGuide .pg-mem b,#pipeGuide .pg-split b,#pipeGuide .pg-control b{font-size:14px}
+#pipeGuide .pg-step code,#pipeGuide .pg-control code{font-size:clamp(10px,3.45cqw,12px)}
+#pipeGuide .pg-legend{text-align:left}
+}
+@supports(grid-template-rows:subgrid){#pipeGuide .pg-lanes{grid-template-rows:repeat(7,auto 22px) auto}#pipeGuide .pg-lane{grid-row:1/-1;grid-template-rows:subgrid}#pipeGuide .pg-aic.pg-lane{grid-column:1}#pipeGuide .pg-aiv.pg-lane{grid-column:2}@container (max-width:500px){#pipeGuide .pg-lanes{grid-template-rows:repeat(7,auto 19px) auto}}}
+#pipeGuide .pg-branch{width:min(91%,var(--node));display:grid;grid-template-columns:1fr 1fr;gap:6px;position:relative}
+#pipeGuide .pg-branch:before{content:"";position:absolute;left:calc(50% - 1px);width:2px;top:2px;height:6px;background:var(--wire)}
+#pipeGuide .pg-branch i{position:relative;border-top:2px solid var(--wire);margin-top:6px}
+#pipeGuide .pg-branch i:first-child{margin-left:calc(50% - 1px);margin-right:-3px;border-left:2px solid var(--wire);border-radius:4px 0 0}
+#pipeGuide .pg-branch i:last-child{margin-right:calc(50% - 1px);margin-left:-3px;border-right:2px solid var(--wire);border-radius:0 4px 0 0}
+#pipeGuide .pg-branch i:after,#pipeGuide .pg-join:after{position:absolute;content:"";bottom:0;border:5px solid transparent;border-top:7px solid var(--wire);border-bottom:none}
+#pipeGuide .pg-branch i:first-child:after{left:-6px}
+#pipeGuide .pg-branch i:last-child:after{right:-6px}
+#pipeGuide .pg-join:after{left:calc(50% - 5px)}
+#pipeGuide .pg-join:before{top:6px;height:calc(100% - 9px)}
+#pipeGuide .pg-join i{transform:scaleY(-1);margin-top:0;height:8px}
+#pipeGuide .pg-join i:after{display:none}
+#pipeGuide h4{font-size:16px;margin:20px 0 8px}
+#pipeGuide .pg-formula{font-size:14px;margin:6px 0 12px}
+#pipeGuide .pg-formula b{color:#07675e}
+#arch #pipeGuide th,#arch #pipeGuide td{width:auto;vertical-align:top;padding:9px 12px;font-weight:400;font-size:13px;text-align:left;min-width:0;max-width:none}
+#arch #pipeGuide th{font-weight:600;color:#163d52}
+#arch #pipeGuide td:first-child{white-space:nowrap;font-weight:600;color:var(--pg-a)}
+#arch #pipeGuide tr.pg-v td:first-child{color:var(--pg-v)}
+#pipeGuide .pg-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pipeGuide .pg-case{background:#f4f7f9;border-left:3px solid #96b4c1;border-radius:0 7px 7px 0;padding:11px 14px;font-size:13px;color:#405b6a}
+#pipeGuide .pg-case b{display:block;color:#163e50;font-size:14px;margin-bottom:3px}
+#pipeGuide .pg-foot{font-size:13px;color:#486473;margin:10px 0 0}
+@media(max-width:740px){
+#arch #pipeGuide{margin-top:14px}#arch #pipeGuide h3{font-size:17px}
+#pipeGuide .pg-pair{grid-template-columns:1fr}
+#pipeGuide table,#pipeGuide tbody,#pipeGuide tr,#pipeGuide td{display:block}#pipeGuide thead{display:none}
+#arch #pipeGuide td{border:none;padding:2px 0;overflow-wrap:anywhere}#arch #pipeGuide tr{border-top:1px solid #dce7eb;padding:7px 0}
+#arch #pipeGuide td:nth-child(3):before{content:"公式　";font-weight:600}#arch #pipeGuide td:nth-child(4):before{content:"排查　";font-weight:600}}
+@media print{#pipeGuide .pg-panel,#pipeGuide .pg-case{break-inside:avoid}#pipeGuide .pg-panel{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+#pipeGuide .pg-node{color:var(--tone);text-decoration:none}#pipeGuide .pg-node:hover,#pipeGuide .pg-node:focus-visible{outline:2px solid var(--tone);outline-offset:2px}#pipeGuide .guide-tip{padding:12px 14px;border-left:3px solid #168178;background:#ebf6f4}#arch details>summary{padding:8px 0}#arch .path{margin-top:10px}#pipeGuide td code{font-size:13px}#arch #pipeGuide{margin:12px 0 14px}
+
+</style></head><body><main><aside><strong>ASCEND　/　速查目录</strong>
+<a href="#metrics">01　性能四个指标</a><a href="#arch">02　昇腾硬件架构</a><a href="#bound">03　流水线指标含义与排查方向</a><a href="#potential">04　如何判断优化潜力</a><a href="#refs">05　官方资料</a>
+</aside>
+<article><header><small>ASCEND　 /　 PERFORMANCE REFERENCE</small><h1>昇腾 Profiling 分析速查手册</h1><p>读一行报告，找到对应的硬件单元，再决定需要补哪项证据。</p>
+<div class="jump"><a href="#mac">查 aic_mac_ratio</a><a href="#bound">查流水线指标</a><a href="#potential">查经验阈值</a></div></header>
+<section id="metrics"><h2><span>01</span>性能四个指标</h2>
+<ul>
+<li><b class="signal">步时占比</b>　算子累计耗时占分析窗口总时长的比例，用于判断它对整步耗时的影响。</li>
+<li><b class="signal">MFU（有效矩阵算力利用率）</b>　有效矩阵运算吞吐量占对应精度峰值算力的比例，用于评估矩阵计算效率。</li>
+<li><b class="signal">MBU（逻辑带宽利用率）</b>　按逻辑读写量估算的带宽占 HBM 峰值带宽的比例，实际流量还受缓存和重复访问影响。</li>
+<li><b class="signal">Bound（潜在瓶颈方向）</b>　根据各流水线的活跃率，判断应优先排查矩阵计算、向量计算、数据搬运还是标量控制。</li>
+</ul></section>
+<section id="arch"><h2><span>02</span>昇腾硬件架构怎么理解？</h2>
+<p>Host 上的 CPU 负责组织和下发任务，Device 上的 NPU 执行计算。全局内存 GM 存放张量，访问可能由片上 L2 缓存命中，也可能到达 HBM。图中左侧为矩阵核，右侧为向量核。这里展示典型的分离架构路径，实际搬运路径取决于芯片和算子实现。</p>
+<div id="pipeGuide">
+
+<div class="pg-panel">
+<div class="pg-tree" role="group" aria-label="矩阵核与向量核的典型数据路径">
+<div class="pg-gm"><b>HBM / GM</b><span>全局内存</span></div>
+<div class="pg-fork" aria-hidden="true"></div>
+<div class="pg-lanes">
+<div class="pg-lane pg-aic"><strong class="pg-title">AIC · 矩阵核</strong><div class="pg-step" style="grid-row:1"><a class="pg-node" href="#ai2"><b>MTE2</b><span>数据搬入</span></a><code>aic_mte2_ratio</code></div><div aria-hidden="true" class="pg-arrow" style="grid-row:2 / span 1"></div><div class="pg-mem" style="grid-row:3"><b>L1</b><span>暂存矩阵数据块</span></div><div aria-hidden="true" class="pg-arrow" style="grid-row:4 / span 1"></div><div class="pg-step" style="grid-row:5"><a class="pg-node" href="#ai1"><b>MTE1</b><span>片上搬运</span></a><code>aic_mte1_ratio</code></div><div aria-hidden="true" class="pg-branch " style="grid-row:6"><i></i><i></i></div><div class="pg-split" style="grid-row:7"><div><b>L0A</b><span>左矩阵</span></div><div><b>L0B</b><span>右矩阵</span></div></div><div aria-hidden="true" class="pg-branch pg-join" style="grid-row:8"><i></i><i></i></div><div class="pg-step" style="grid-row:9"><a class="pg-node" href="#mac"><b>Cube / MAC</b><span>矩阵乘加</span></a><code>aic_mac_ratio</code></div><div aria-hidden="true" class="pg-arrow" style="grid-row:10 / span 1"></div><div class="pg-mem" style="grid-row:11"><b>L0C</b><span>保存累加结果</span></div><div aria-hidden="true" class="pg-arrow" style="grid-row:12 / span 1"></div><div class="pg-step" style="grid-row:13"><a class="pg-node" href="#fix"><b>FixPipe</b><span>输出与格式转换</span></a><code>aic_fixpipe_ratio</code></div><div aria-hidden="true" class="pg-arrow" style="grid-row:14 / span 1"></div><div class="pg-mem" style="grid-row:15"><b>GM / L1</b><span>写回或片上复用</span></div></div>
+<div class="pg-lane pg-aiv"><strong class="pg-title">AIV · 向量核</strong><div class="pg-step" style="grid-row:1"><a class="pg-node" href="#av2"><b>MTE2</b><span>数据搬入</span></a><code>aiv_mte2_ratio</code></div><div aria-hidden="true" class="pg-arrow" style="grid-row:2 / span 1"></div><div class="pg-mem" style="grid-row:3"><b>UB</b><span>暂存向量输入</span></div><div aria-hidden="true" class="pg-arrow" style="grid-row:4 / span 5"></div><div class="pg-step" style="grid-row:9"><a class="pg-node" href="#vec"><b>Vector</b><span>向量运算</span></a><code>aiv_vec_ratio</code></div><div aria-hidden="true" class="pg-arrow" style="grid-row:10 / span 1"></div><div class="pg-mem" style="grid-row:11"><b>UB</b><span>暂存向量结果</span></div><div aria-hidden="true" class="pg-arrow" style="grid-row:12 / span 1"></div><div class="pg-step" style="grid-row:13"><a class="pg-node" href="#av3"><b>MTE3</b><span>数据搬出</span></a><code>aiv_mte3_ratio</code></div><div aria-hidden="true" class="pg-arrow" style="grid-row:14 / span 1"></div><div class="pg-mem" style="grid-row:15"><b>GM</b><span>写回全局内存</span></div></div>
+</div>
+<div class="pg-ctrlrow"><a class="pg-control pg-aic" href="#asc"><b>AIC Scalar</b><span>循环、地址与控制</span><code>aic_scalar_ratio</code></a><a class="pg-control pg-aiv" href="#vsc"><b>AIV Scalar</b><span>循环、地址与控制</span><code>aiv_scalar_ratio</code></a></div>
+</div>
+<p class="pg-legend">实线箭头表示数据流向，虚线框表示可与计算和搬运并行的标量控制。点击彩色单元查看对应的计数器。</p>
+</div>
+</div>
+<p><b>Scalar 在哪里？</b> <a href="#asc">AIC Scalar</a> 与 <a href="#vsc">AIV Scalar</a> 分别处理各自路径的循环、地址计算和控制。它们可以与搬运和计算并行。图中箭头表示数据流向，实际内核可交错处理多个块。</p>
+</section>
+<section id="bound"><h2><span>03</span>流水线指标含义与排查方向</h2>
+<p>表中的 <code>ratio</code> 表示该流水线的活跃周期占对应核总周期的比例。例如，<code>aic_mac_ratio = 0.082</code> 表示矩阵乘加单元在 AIC 总周期中有 8.2% 的时间处于活跃状态。</p>
+<div class="tools"><input id="search" type="search" placeholder="搜索 aic_mac_ratio、MTE2、搬入…" aria-label="搜索所属核、字段、硬件单元或排查方向"><button>Cube</button><button>MTE2</button><button>Scalar</button><button>全部</button></div><div id="matches" aria-live="polite"></div>
+<div id="dict"><table aria-label="流水线指标含义与排查方向"><thead><tr><th scope="col">所属核</th><th scope="col">Profiling 原始字段</th><th scope="col">对应硬件单元</th><th scope="col">字段含义</th><th scope="col">指标较高时的排查方向</th></tr></thead><tbody data-core="AIC" data-label="矩阵核"><tr id="mac"><th scope="rowgroup" rowspan="6"><b>AIC</b><span>矩阵核</span></th><td class="field"><code>aic_mac_ratio</code></td><td class="unit"><b>Cube</b><span>矩阵计算单元</span></td><td>AIC 执行矩阵乘加的活跃周期占比</td><td>结合 MFU 检查有效行数、分块和尾块。高活跃也可能在计算补齐数据。</td></tr>
+<tr id="ai2"><td class="field"><code>aic_mte2_ratio</code></td><td class="unit"><b>MTE2</b><span>数据搬入单元</span></td><td>AIC 通过 MTE2 从全局内存搬入数据的活跃周期占比</td><td>检查权重读取、数据复用和实际流量。不能据此认定 HBM 饱和。</td></tr>
+<tr id="ai1"><td class="field"><code>aic_mte1_ratio</code></td><td class="unit"><b>MTE1</b><span>片上搬运单元</span></td><td>AIC 通过 MTE1 将数据从 L1 搬到 L0A 或 L0B 的活跃周期占比</td><td>检查片上重复搬运、分块和计算重叠。</td></tr>
+<tr id="fix"><td class="field"><code>aic_fixpipe_ratio</code></td><td class="unit"><b>FixPipe</b><span>结果处理与输出单元</span></td><td>AIC 通过 FixPipe 处理并输出 L0C 中累加结果的活跃周期占比</td><td>核对格式转换、输出精度及写回次数。</td></tr>
+<tr id="asc"><td class="field"><code>aic_scalar_ratio</code></td><td class="unit"><b>Scalar</b><span>标量控制单元</span></td><td>AIC 执行标量指令的活跃周期占比，涵盖循环控制和地址计算等操作</td><td>检查分组循环、对象初始化、地址计算与配置指令。</td></tr>
+<tr id="ai3"><td class="field"><code>aic_mte3_ratio</code></td><td class="unit"><b>MTE3</b><span>数据搬出单元</span></td><td>AIC 侧 MTE3 执行数据搬出指令的活跃周期占比</td><td>先确认架构和执行路径是否支持此计数，矩阵结果另查 FixPipe。</td></tr>
+</tbody><tbody data-core="AIV" data-label="向量核"><tr id="vec"><th scope="rowgroup" rowspan="4"><b>AIV</b><span>向量核</span></th><td class="field"><code>aiv_vec_ratio</code></td><td class="unit"><b>Vector</b><span>向量计算单元</span></td><td>AIV 执行向量运算的活跃周期占比</td><td>核对有效向量长度、对齐、尾块与重复计算。</td></tr>
+<tr id="av2"><td class="field"><code>aiv_mte2_ratio</code></td><td class="unit"><b>MTE2</b><span>数据搬入单元</span></td><td>AIV 通过 MTE2 从全局内存搬入数据到 UB 的活跃周期占比</td><td>检查非连续读、UB 复用和搬运粒度。</td></tr>
+<tr id="av3"><td class="field"><code>aiv_mte3_ratio</code></td><td class="unit"><b>MTE3</b><span>数据搬出单元</span></td><td>AIV 通过 MTE3 将数据从 UB 写回全局内存的活跃周期占比</td><td>检查零散写回和中间张量，评估相邻融合。</td></tr>
+<tr id="vsc"><td class="field"><code>aiv_scalar_ratio</code></td><td class="unit"><b>Scalar</b><span>标量控制单元</span></td><td>AIV 执行标量指令的活跃周期占比，涵盖索引计算和分支控制等操作</td><td>检查路由、索引、分支和小循环的固定开销。</td></tr>
+</tbody></table></div>
+</section>
+<section id="potential"><h2><span>04</span>如何判断优化潜力？</h2>
+<p>先按算子类型（Type）看总体影响，再按输入输出形状（Shape）、数据类型（Dtype）和格式（Format）缩小范围。下表用于有有效矩阵运算量和可信读写量的单一规格。阈值是经验参考，不能作为验收标准。</p>
+<div class="scroll"><table><thead><tr><th>MFU</th><th>MBU</th><th>初筛判断</th><th>优先验证</th></tr></thead><tbody>
+<tr><td>&lt; 20%</td><td>&lt; 20%</td><td>两项都低，重点排查</td><td>小 Shape、启动成本、尾块、等待和负载分布</td></tr>
+<tr><td>&lt; 20%</td><td>20%–60%</td><td>可能有搬运或分块开销</td><td>结合 MTE、Scalar 和同规格基准判断</td></tr>
+<tr><td>&lt; 20%</td><td>&gt; 80%</td><td>可能接近带宽上限</td><td>测实际流量，检查权重复用和冗余读写</td></tr>
+<tr><td>&gt; 80%</td><td>&lt; 20%</td><td>可能接近计算上限</td><td>核对精度峰值，检查能否减少计算量</td></tr>
+<tr><td>20%–80%</td><td>20%–80%</td><td>暂不定性</td><td>比较逐核耗时、流水与相同负载的参考实现</td></tr>
+</tbody></table></div>
+<p class="tip warn"><b>三种情况不要硬套阈值。</b> 纯向量或搬运任务应看相应流水与吞吐。MoE 的带宽区间跨档时先补专家分布。稀疏注意力需要实际命中块数。未列出的组合也应结合实测基线判断。</p>
+<h3>三个容易误判的例子</h3>
+<p><b>MFU 低就一定能提速？</b> 如果矩阵乘的 MFU 很低，但 MBU 已经接近峰值，先验证数据搬入与权重复用，仅优化矩阵运算的收益可能有限。</p>
+<p><b>MTE2 高就说明带宽满了？</b> 小块或离散访问可能让搬入单元长时间活跃，同时有效吞吐量较低。应核对搬运粒度、地址连续性和实际读写字节数。</p>
+<p><b>两项都低能直接要求改内核？</b> 先排除无效补齐和额外调度，再配对比较相同内核、相同输入输出规格的快慢样本。控制张量内容、地址和缓存状态，验证差异能否稳定复现。</p></section>
+<section id="refs"><h2><span>05</span>官方资料与工具选择</h2>
+<p><a href="https://docs.vllm.ai/projects/ascend/zh-cn/main/developer_guide/performance_and_debug/service_profiling_guide.html">vLLM Ascend 服务性能分析指南</a>　请求与调度用 MS Service Profiler，模型与内核时间线用 Ascend PyTorch Profiler。</p>
+<p><a href="https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf#page=14">昇腾 950 NPU 架构白皮书 · 表 3-1</a>　核对硬件规格与理论上限。</p>
+<p><a href="https://github.com/Ascend/msopprof/blob/master/docs/zh/user_guide/msopprof_performance_data.md">msOpProf 性能数据说明</a>　查各架构支持的计数器、字段名与单位。</p>
+<p><a href="https://github.com/Ascend/msinsight/blob/master/docs/zh/quick_start/operator_tuning_quick_start.md">MindStudio Insight 算子调优实战</a>　从上板数据、仿真时间线追到源码。</p>
+<p class="mini">方法参考　<a href="https://dogebyte.github.io/vllm-ascend-glm/llm_inference_top_operator_method.html">推理 Top 算子筛选方法</a>　·　<a href="#metrics">回到四项指标 ↑</a></p></section></article></main>
+<script>
+const el=id=>document.getElementById(id);
+function filter(q){
+ el('search').value=q;
+ const term=q.trim().toLowerCase();
+ let n=0,total=0;
+ for(const group of document.querySelectorAll('#dict tbody')){
+  const header=group.querySelector('th[scope="rowgroup"]');
+  const visible=[];
+  for(const row of group.rows){
+   const data=Array.from(row.querySelectorAll('td'),cell=>cell.textContent);
+   const searchable=[group.dataset.core,group.dataset.label,group.dataset.core+' '+data[1],...data].join(' ').toLowerCase();
+   row.hidden=!searchable.includes(term);
+   if(!row.hidden)visible.push(row);
+   total++;
+  }
+  group.hidden=!visible.length;
+  if(visible.length){
+   header.rowSpan=visible.length;
+   if(header.parentNode!==visible[0])visible[0].prepend(header);
+  }
+  n+=visible.length;
+ }
+ el('matches').textContent=n?'显示 '+n+' / '+total+' 个字段':'未找到匹配字段，请换关键词或点击全部';
+}
+el('search').oninput=e=>filter(e.target.value);document.querySelectorAll('#bound button').forEach(b=>b.onclick=()=>filter(b.textContent==='全部'?'':b.textContent));
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>filter('')));
+function locate(){let item=el(location.hash.slice(1));if(item?.closest('#dict')){filter('');item.scrollIntoView({block:'center'})}}
+window.addEventListener('hashchange',locate);filter('');locate();
+function nav(){let cur='metrics';for(let s of document.querySelectorAll('section'))if(s.getBoundingClientRect().top<=130)cur=s.id;if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)cur='refs';document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('active',a.hash==='#'+cur))}
+window.addEventListener('scroll',nav);nav();
+</script></body></html>

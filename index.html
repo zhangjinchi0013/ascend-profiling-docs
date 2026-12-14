@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profiling 文档</title>
+<meta name="description" content="性能分析文档：从一份 profiling 报告定位到具体规格与瓶颈，并整理成可提交的问题描述。">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:#173449;font:15px/1.72 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:920px;margin:auto;padding:0 24px}
+header{background:#103246;color:#fff;padding:56px 0 46px;margin-bottom:28px}
+header small{color:#83dad0;letter-spacing:2px;font-size:12px}
+h1{font-size:32px;margin:10px 0 12px;letter-spacing:.5px}
+header p{margin:0;color:#cce0e6;max-width:640px}
+main{padding-bottom:40px}
+.card{display:block;background:#fff;border:1px solid #dbe5eb;border-left:3px solid #0a8076;border-radius:12px;padding:22px 24px;margin-bottom:14px;text-decoration:none;color:inherit}
+.card:hover,.card:focus-visible{border-color:#8ccdc4;border-left-color:#0a8076;box-shadow:0 6px 18px rgba(16,50,70,.08);outline:none}
+.card h2{font-size:20px;margin:0 0 8px;color:#0f4a5c}
+.card p{margin:0 0 10px;color:#3d5b6e}
+.meta{font-size:13px;color:#517082}
+.note{font-size:13px;color:#517082;margin-top:22px}
+.note code{font:13px Consolas,monospace;background:#e8eff3;border-radius:4px;padding:1px 5px;color:#075e61}
+footer{border-top:1px solid #dbe5eb;padding:18px 0 40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#5b7686}
+@media(max-width:600px){header{padding:36px 0 30px}h1{font-size:25px}.wrap{padding:0 16px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <small>PROFILING / NOTES</small>
+    <h1>性能分析文档</h1>
+    <p>把一份 profiling 报告读到可以提单：指标含义、硬件对应关系，以及从算子类型到具体规格的定位路径。</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <a class="card" href="docs/ascend_profiling_guide.html">
+    <h2>昇腾 Profiling 分析速查手册</h2>
+    <p>四项指标（步时占比、MFU、MBU、Bound）、AIC/AIV 数据路径、10 个流水线字段的含义与排查方向、MFU/MBU 阈值判断与官方资料。</p>
+    <span class="meta">5 节 · 单页 · 支持锚点深链（如 <code>#ai2</code> 直达 MTE2 字段）</span>
+  </a>
+
+  <p class="note">新增文档：把 HTML 放进 <code>docs/</code>，再在上面的列表里加一张卡片，不需要构建步骤。</p>
+</main>
+
+<footer class="wrap">
+  <span>© 2026 zhangjinchi0013</span>
+  <span>纯静态页面 · 可直接用 GitHub Pages 发布</span>
+</footer>
+</body>
+</html>
