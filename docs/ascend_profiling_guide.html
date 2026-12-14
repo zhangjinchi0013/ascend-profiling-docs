@@ -128,8 +128,15 @@
 <section id="metrics"><h2><span>01</span>性能四个指标</h2>
 <ul>
 <li><b class="signal">步时占比</b>　算子累计耗时占分析窗口总时长的比例，用于判断它对整步耗时的影响。</li>
-<li><b class="signal">MFU（有效矩阵算力利用率）</b>　有效矩阵运算吞吐量占对应精度峰值算力的比例，用于评估矩阵计算效率。</li>
-<li><b class="signal">MBU（逻辑带宽利用率）</b>　按逻辑读写量估算的带宽占 HBM 峰值带宽的比例，实际流量还受缓存和重复访问影响。</li>
+<li><b class="signal">MFU（有效矩阵算力利用率）</b>　有效矩阵运算吞吐量占对应精度峰值算力的比例，用于评估矩阵计算效率。<details style="margin-top:5px"><summary>MFU 计算公式与示例</summary>
+<div class="tip" style="margin-top:6px">
+<div style="overflow-x:auto;padding:12px 4px;margin:9px 0;background:white;border-radius:6px;color:#182832;text-align:center;font-size:clamp(14px,1.6vw,20px)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" style="width:max-content;margin:auto;font-family:Cambria Math,math"><semantics><mrow><mi mathvariant="italic">MFU</mi><mo>=</mo><mfrac><mrow><mtext>有效计算量</mtext></mrow><mrow><mtext>实际执行时间</mtext><mo>×</mo><mtext>硬件峰值算力</mtext></mrow></mfrac><mo>×</mo><mn>100</mn><mo>%</mo></mrow><annotation encoding="application/x-tex">MFU = \frac{\text{有效计算量}}{\text{实际执行时间}\times\text{硬件峰值算力}}\times 100\%</annotation></semantics></math></div>
+<p>有效计算量用 FLOP 表示，执行时间用秒，峰值算力用 FLOP/s。对于稠密矩阵乘，计算量为 2 × M × N × K，其中一次乘加计两次运算。</p><p><strong>算例</strong>　假设有效计算量为 1 亿 FLOP，峰值算力为 100 TFLOPS，实际执行时间为 5 μs。</p><p>按峰值算力完成这些计算需要 1 μs。用这个理论时间除以实际执行时间，就得到 MFU。</p><div style="overflow-x:auto;padding:12px 4px;margin:9px 0;background:white;border-radius:6px;color:#182832;font-size:clamp(14px,1.6vw,20px)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" style="width:max-content;margin:auto;font-family:Cambria Math,math"><semantics><mrow><mi mathvariant="italic">MFU</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mtext> μs</mtext></mrow><mrow><mn>5</mn><mtext> μs</mtext></mrow></mfrac><mo>×</mo><mn>100</mn><mo>%</mo><mo>=</mo><mn>20</mn><mo>%</mo></mrow><annotation encoding="application/x-tex">MFU=\frac{1\,\mu\mathrm{s}}{5\,\mu\mathrm{s}}\times100\%=20\%</annotation></semantics></math></div><div class="mini">混合精度时，各精度的有效运算量分别除以对应峰值，将理论时间相加后再除以总耗时。MFU 低不代表剩余时间都能消除。</div></div></details></li>
+<li><b class="signal">MBU（逻辑带宽利用率）</b>　按逻辑读写量估算的带宽占 HBM 峰值带宽的比例，实际流量还受缓存和重复访问影响。<details style="margin-top:5px"><summary>MBU 计算公式与示例</summary>
+<div class="tip" style="margin-top:6px">
+<div style="overflow-x:auto;padding:12px 4px;margin:9px 0;background:white;border-radius:6px;color:#182832;text-align:center;font-size:clamp(14px,1.6vw,20px)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" style="width:max-content;margin:auto;font-family:Cambria Math,math"><semantics><mrow><mi mathvariant="italic">MBU</mi><mo>=</mo><mfrac><mrow><mtext>逻辑读写字节数</mtext></mrow><mrow><mtext>实际执行时间</mtext><mo>×</mo><mtext>HBM 峰值带宽</mtext></mrow></mfrac><mo>×</mo><mn>100</mn><mo>%</mo></mrow><annotation encoding="application/x-tex">MBU = \frac{\text{逻辑读写字节数}}{\text{实际执行时间}\times\text{HBM 峰值带宽}}\times 100\%</annotation></semantics></math></div>
+<p>各张量的逻辑读写量 = 访问元素数 × 每个元素的字节数 × 读写次数。将各项相加，耗时用秒，带宽用 B/s。量化或稀疏算子还需考虑缩放因子、索引及实际访问范围。</p>
+<p><strong>算例</strong>　假设读取 3 MB，写入 1 MB，实际执行时间为 5 μs，峰值带宽为 2 TB/s。</p><p>逻辑读写量合计 4 MB。按峰值带宽，5 μs 内可传输 10 MB。</p><div style="overflow-x:auto;padding:12px 4px;margin:9px 0;background:white;border-radius:6px;color:#182832;font-size:clamp(14px,1.6vw,20px)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" style="width:max-content;margin:auto;font-family:Cambria Math,math"><semantics><mrow><mi mathvariant="italic">MBU</mi><mo>=</mo><mfrac><mrow><mn>4</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow><mrow><mn>5</mn><mo>×</mo><msup><mn>10</mn><mn>−6</mn></msup><mo>×</mo><mn>2</mn><mo>×</mo><msup><mn>10</mn><mn>12</mn></msup></mrow></mfrac><mo>×</mo><mn>100</mn><mo>%</mo><mo>=</mo><mn>40</mn><mo>%</mo></mrow><annotation encoding="application/x-tex">MBU=\frac{4\times10^6}{5\times10^{-6}\times2\times10^{12}}\times100\%=40\%</annotation></semantics></math></div><div class="mini">实际 HBM 流量需用硬件计数器核实。</div></details></li>
 <li><b class="signal">Bound（潜在瓶颈方向）</b>　根据各流水线的活跃率，判断应优先排查矩阵计算、向量计算、数据搬运还是标量控制。</li>
 </ul></section>
 <section id="arch"><h2><span>02</span>昇腾硬件架构怎么理解？</h2>
@@ -154,7 +161,7 @@
 <section id="bound"><h2><span>03</span>流水线指标含义与排查方向</h2>
 <p>表中的 <code>ratio</code> 表示该流水线的活跃周期占对应核总周期的比例。例如，<code>aic_mac_ratio = 0.082</code> 表示矩阵乘加单元在 AIC 总周期中有 8.2% 的时间处于活跃状态。</p>
 <div class="tools"><input id="search" type="search" placeholder="搜索 aic_mac_ratio、MTE2、搬入…" aria-label="搜索所属核、字段、硬件单元或排查方向"><button>Cube</button><button>MTE2</button><button>Scalar</button><button>全部</button></div><div id="matches" aria-live="polite"></div>
-<div id="dict"><table aria-label="流水线指标含义与排查方向"><thead><tr><th scope="col">所属核</th><th scope="col">Profiling 原始字段</th><th scope="col">对应硬件单元</th><th scope="col">字段含义</th><th scope="col">指标较高时的排查方向</th></tr></thead><tbody data-core="AIC" data-label="矩阵核"><tr id="mac"><th scope="rowgroup" rowspan="6"><b>AIC</b><span>矩阵核</span></th><td class="field"><code>aic_mac_ratio</code></td><td class="unit"><b>Cube</b><span>矩阵计算单元</span></td><td>AIC 执行矩阵乘加的活跃周期占比</td><td>结合 MFU 检查有效行数、分块和尾块。高活跃也可能在计算补齐数据。</td></tr>
+<div id="dict"><table aria-label="流水线指标含义与排查方向"><thead><tr><th scope="col">所属核</th><th scope="col">Profiling 原始字段</th><th scope="col">对应硬件单元</th><th scope="col">字段含义</th><th scope="col">指标较高时的排查方向</th></tr></thead><tbody data-core="AIC" data-label="矩阵核"><tr id="mac"><th scope="rowgroup" rowspan="6"><b>AIC</b><span>矩阵核</span></th><td class="field"><code>aic_mac_ratio</code></td><td class="unit"><b>Cube</b><span>矩阵计算单元</span></td><td>AIC 执行矩阵乘加的活跃周期占比</td><td>结合 MFU 检查分块和尾块，确认矩阵运算中有多少用于有效计算。</td></tr>
 <tr id="ai2"><td class="field"><code>aic_mte2_ratio</code></td><td class="unit"><b>MTE2</b><span>数据搬入单元</span></td><td>AIC 通过 MTE2 从全局内存搬入数据的活跃周期占比</td><td>检查权重读取、数据复用和实际流量。不能据此认定 HBM 饱和。</td></tr>
 <tr id="ai1"><td class="field"><code>aic_mte1_ratio</code></td><td class="unit"><b>MTE1</b><span>片上搬运单元</span></td><td>AIC 通过 MTE1 将数据从 L1 搬到 L0A 或 L0B 的活跃周期占比</td><td>检查片上重复搬运、分块和计算重叠。</td></tr>
 <tr id="fix"><td class="field"><code>aic_fixpipe_ratio</code></td><td class="unit"><b>FixPipe</b><span>结果处理与输出单元</span></td><td>AIC 通过 FixPipe 处理并输出 L0C 中累加结果的活跃周期占比</td><td>核对格式转换、输出精度及写回次数。</td></tr>
@@ -167,7 +174,7 @@
 </tbody></table></div>
 </section>
 <section id="potential"><h2><span>04</span>如何判断优化潜力？</h2>
-<p>先按算子类型（Type）看总体影响，再按输入输出形状（Shape）、数据类型（Dtype）和格式（Format）缩小范围。下表用于有有效矩阵运算量和可信读写量的单一规格。阈值是经验参考，不能作为验收标准。</p>
+<p>先按算子类型（Type）看总体影响，再按输入输出形状（Shape）、数据类型（Dtype）和格式（Format）缩小范围。当单一规格的有效矩阵运算量和读写量都能可靠估算时，可参考下表。阈值是经验参考，不能作为验收标准。</p>
 <div class="scroll"><table><thead><tr><th>MFU</th><th>MBU</th><th>初筛判断</th><th>优先验证</th></tr></thead><tbody>
 <tr><td>&lt; 20%</td><td>&lt; 20%</td><td>两项都低，重点排查</td><td>小 Shape、启动成本、尾块、等待和负载分布</td></tr>
 <tr><td>&lt; 20%</td><td>20%–60%</td><td>可能有搬运或分块开销</td><td>结合 MTE、Scalar 和同规格基准判断</td></tr>
